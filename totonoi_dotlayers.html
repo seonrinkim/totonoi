@@ -33,7 +33,8 @@
   #dropHit{position:fixed;z-index:2;border-radius:50%;cursor:pointer;background:none;border:0;padding:0}
   #dropHit:hover{border:0}
   #dropHit[hidden],#about[hidden]{display:none}
-  body:not([data-screen="home"]) #drops,:fullscreen #drops,:fullscreen #dropHit{display:none}
+  body:not([data-screen="home"]) #drops{display:none}
+  :fullscreen #drops{top:0;height:100%}
   #about{position:fixed;inset:0;z-index:5}
   #about .card{position:absolute;width:min(250px,calc(100vw - 32px));box-sizing:border-box;background:#fff;border:1px solid #e4e8ea;padding:20px 14px 14px;
                display:flex;flex-direction:column;align-items:flex-start;gap:10px;font:400 11px/1.55 ui-monospace,Menlo,monospace;color:#1d2326}
@@ -577,7 +578,11 @@ confirmBtn.addEventListener('click', () => {
   mine = { sources: items.map(sourceOf), zs: z.map(v => v - mid), labels: items.map((_, i) => String(i + 1)), file: 'my-strata.png' };
   location.hash = 'mine';
 });
-document.getElementById('makeBtn').addEventListener('click', () => { closeAbout(); location.hash = 'make'; });
+document.getElementById('makeBtn').addEventListener('click', () => {
+  closeAbout();
+  if (document.fullscreenElement) document.exitFullscreen();   // 만들기 화면은 전체 화면 밖에서
+  location.hash = 'make';
+});
 document.getElementById('editBtn').addEventListener('click', () => { location.hash = 'make'; });
 
 /* ============================================================
@@ -658,7 +663,7 @@ function scatterDots(pts, cx, cy) {
 
 function drawDrop(now) {
   dctx.clearRect(0, 0, dropW, dropH);
-  const active = document.body.dataset.screen === 'home' && !document.fullscreenElement;
+  const active = document.body.dataset.screen === 'home';
   if (!active) { bubble = null; dropHit.hidden = true; return; }
   if (dropCv.clientWidth !== dropW || dropCv.clientHeight !== dropH) sizeDrops();   // 처음 보일 때, 창 크기가 바뀔 때
   if (!bubble) spawnDrop(now);
